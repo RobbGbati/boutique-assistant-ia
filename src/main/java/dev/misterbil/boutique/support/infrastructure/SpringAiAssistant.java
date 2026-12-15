@@ -75,6 +75,9 @@ class SpringAiAssistant implements AssistantSupport {
 			.similarityThreshold(0.67)
 			.build();
 
+	/** Post 3.7 : posé par le code à chaque appel, jamais demandé au modèle. Un client ne voit que les documents publics. */
+	static final String DOCUMENTS_PUBLICS = "visibilite == '" + IngestionDocuments.PUBLIQUE + "'";
+
 	private final ChatClient chat;
 	private final Validator validator;
 	private final MessageChatMemoryAdvisor memoire;
@@ -137,13 +140,14 @@ class SpringAiAssistant implements AssistantSupport {
 	 * Post 2.4 : l'outil commande. Le client est passé dans le contexte de l'outil :
 	 * il vient de la session et n'est jamais envoyé au modèle.
 	 * Post 3.1 : l'outil n'est ajouté que si la question cite une commande.
-	 * Post 3.4 : le RAG.
+	 * Post 3.4 : le RAG. Post 3.7 : le filtre sur les documents publics.
 	 */
 	private ChatClient.ChatClientRequestSpec conversation(Question q) {
 		var requete = chat.prompt()
 				.user(q.texte())
 				.advisors(memoire, rag)
-				.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, q.clientId()));
+				.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, q.clientId())
+						.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, DOCUMENTS_PUBLICS));
 		if (citeUneCommande(q.texte())) {
 			requete = requete.tools(outilsCommande)
 					.toolContext(Map.of(OutilsCommande.CLIENT_ID, q.clientId()));

@@ -33,13 +33,17 @@ class IngestionDocuments {
 		this.vectorStore = vectorStore;
 	}
 
+	/** Post 3.7 : seuls ces morceaux peuvent être envoyés au modèle pour un client. */
+	static final String PUBLIQUE = "publique";
+
 	@Transactional
 	void ingerer() throws IOException {
 		var splitter = TokenTextSplitter.builder().build();
-		for (Resource fichier : new PathMatchingResourcePatternResolver().getResources("classpath:docs/*.md")) {
+		for (Resource fichier : new PathMatchingResourcePatternResolver().getResources("classpath:docs/**/*.md")) {
 			String nom = fichier.getFilename();
 			var config = MarkdownDocumentReaderConfig.builder()
 				.withAdditionalMetadata("fichier", nom)
+				.withAdditionalMetadata("visibilite", visibilite(fichier))
 				.build();
 			var reader = new MarkdownDocumentReader(fichier, config);
 			var morceaux = splitter.apply(reader.get());
@@ -47,6 +51,22 @@ class IngestionDocuments {
 			vectorStore.add(morceaux);
 			log.info("{} : {} morceaux", nom, morceaux.size());
 		}
+	}
+
+	/**
+	 * Post 3.7 : la visibilité vient du dossier, posée par le code à l'ingestion.
+	 * docs/internes : jamais montré à un client (OWASP LLM09:2026). docs/fournisseurs : texte venu de l'extérieur,
+	 * pas encore relu (OWASP LLM01, injection indirecte). Le reste : publique.
+	 */
+	static String visibilite(Resource fichier) throws IOException {
+		String chemin = fichier.getURL().getPath();
+		if (chemin.contains("/docs/internes/")) {
+			return "interne";
+		}
+		if (chemin.contains("/docs/fournisseurs/")) {
+			return "a-relire";
+		}
+		return PUBLIQUE;
 	}
 
 	/** Au démarrage de l'application. Désactivé dans les tests (src/test/resources/config/application.yml). */
