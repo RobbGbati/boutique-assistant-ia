@@ -79,6 +79,7 @@ class StreamingPlanBTest {
 	@Test
 	void un_flux_en_echec_renvoie_le_plan_b() {
 		assertThat(enDirect("Où est ma commande 42 ?")).containsExactly(Reponse.indisponible().texte());
+		// Depuis le post 3.4, la première requête est l'embedding de la question (RAG) : elle échoue, le chat n'est pas appelé
 		assertThat(requetes.get()).isEqualTo(1);
 	}
 

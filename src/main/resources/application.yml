@@ -14,6 +14,8 @@ spring:
     vectorstore:
       pgvector:
         initialize-schema: true
+        # Post 3.4 : taille fixée (nomic-embed-text). Sans elle, PgVector envoie "Hello World" au modèle d'embedding pour la mesurer
+        dimensions: 768
     # Post 2.6 : le service Stock exposé en MCP, sur /mcp
     mcp:
       server:
