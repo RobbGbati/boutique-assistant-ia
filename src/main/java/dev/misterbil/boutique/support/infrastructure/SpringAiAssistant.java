@@ -7,6 +7,7 @@ import dev.misterbil.boutique.support.domaine.Question;
 import dev.misterbil.boutique.support.domaine.Reponse;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.validation.Validator;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Component;
@@ -102,7 +104,22 @@ class SpringAiAssistant implements AssistantSupport {
 		var usage = reponse.getMetadata().getUsage();
 		log.info("Tokens : entrée={} sortie={} total={}",
 				usage.getPromptTokens(), usage.getCompletionTokens(), usage.getTotalTokens());
-		return new Reponse(reponse.getResult().getOutput().getText());
+		return new Reponse(reponse.getResult().getOutput().getText(), true,
+				sources(reponse.getMetadata().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS)));
+	}
+
+	/**
+	 * Post 3.6 : les sources viennent des métadonnées des documents envoyés, pas du texte du modèle.
+	 * Mesuré (SourcesIT) : quand on lui demande d'écrire sa source, llama3.2 l'invente 10 fois sur 10.
+	 */
+	static List<String> sources(List<Document> documents) {
+		if (documents == null) {
+			return List.of();
+		}
+		return documents.stream()
+				.map(d -> d.getMetadata().get("fichier") + " § " + d.getMetadata().get("title"))
+				.distinct()
+				.toList();
 	}
 
 	/**

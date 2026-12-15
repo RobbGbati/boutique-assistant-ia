@@ -25,7 +25,7 @@ class AssistantController {
 
 	@GetMapping("/assistant")
 	String repondre(@RequestParam String question) {
-		return assistant.repondre(question(question)).texte();
+		return assistant.repondre(question(question)).avecSources(); // post 3.6 : sources ajoutées par le code
 	}
 
 	/** Post 2.5 : envoi en Server-Sent Events, un événement par fragment. */
