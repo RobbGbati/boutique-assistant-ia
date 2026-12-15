@@ -53,6 +53,7 @@ Chaque classe indique le post qui l'a introduite ou modifiée : rechercher `Post
 | 3.2 Les embeddings | `post-3-2` | `spring.ai.ollama.embedding.model` dans `application.yml` | `EmbeddingsIT`, `ModeleEmbeddingParDefautIT` |
 | 3.3 PgVector : ranger tes documents | `post-3-3` | `compose.yaml` (image `pgvector/pgvector` + label `service-connection`), `support/infrastructure/IngestionDocuments` (lire, découper, effacer le fichier, ranger) | `IngestionIT`, `ChangementDeModeleIT` |
 | 3.4 Brancher le RAG | `post-3-4` | `QuestionAnswerAdvisor` (artefact `spring-ai-vector-store-advisor`) dans `SpringAiAssistant`, `topK(4)` ; `dimensions: 768` dans `application.yml` | `RagBrancheIT` |
+| 3.5 Quand il ne trouve rien, il le dit | `post-3-5` | `similarityThreshold(0.67)` dans `SpringAiAssistant.RECHERCHE` | `SeuilSimilariteIT` |
 
 ## Architecture
 

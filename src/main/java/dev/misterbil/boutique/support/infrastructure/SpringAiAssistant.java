@@ -65,9 +65,12 @@ class SpringAiAssistant implements AssistantSupport {
 
 	/**
 	 * Post 3.4 : topK 4 (valeur par défaut). Mesuré sur la question des retours : 8/10 justes ; topK 24 (tout le corpus) : 7/10 et 1 279 tokens d'entrée au lieu de 476.
+	 * Post 3.5 : seuil 0,67, lu sur les 20 questions du banc (SeuilSimilariteIT). Hors corpus : 0,621 à 0,664. Dans le corpus : 0,662 à 0,840.
+	 * Les deux zones se chevauchent : à 0,67, les 4 questions hors corpus n'ont aucun document, et « paiement en plusieurs fois » (0,662) est perdue.
 	 */
 	static final SearchRequest RECHERCHE = SearchRequest.builder()
 			.topK(4)
+			.similarityThreshold(0.67)
 			.build();
 
 	private final ChatClient chat;
