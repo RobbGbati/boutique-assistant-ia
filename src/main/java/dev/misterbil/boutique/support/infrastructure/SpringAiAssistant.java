@@ -9,10 +9,12 @@ import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.validation.Validator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -128,11 +130,33 @@ class SpringAiAssistant implements AssistantSupport {
 	/**
 	 * Post 2.5 : même requête, en flux. Le temps total ne change pas ;
 	 * le client affiche le texte dès le premier fragment.
+	 * Sources : après le texte, un dernier fragment liste les sources, comme repondre().
+	 * L'advisor range les documents trouvés dans le contexte de chaque fragment : on les lit là.
 	 */
 	@Override
 	@CircuitBreaker(name = "assistant", fallbackMethod = "planBEnDirect")
 	public Flux<String> repondreEnDirect(Question q) {
-		return conversation(q).stream().content();
+		var documents = new AtomicReference<List<Document>>(List.of());
+		return conversation(q).stream().chatClientResponse()
+				.doOnNext(r -> {
+					if (r.context().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS) instanceof List<?> trouves) {
+						documents.set(trouves.stream().map(Document.class::cast).toList());
+					}
+				})
+				.map(SpringAiAssistant::texte)
+				.filter(texte -> !texte.isEmpty())
+				.concatWith(Flux.defer(() -> {
+					String pied = Reponse.piedDeSources(sources(documents.get()));
+					return pied.isEmpty() ? Flux.empty() : Flux.just(pied);
+				}));
+	}
+
+	private static String texte(ChatClientResponse r) {
+		if (r.chatResponse() == null || r.chatResponse().getResult() == null) {
+			return "";
+		}
+		String texte = r.chatResponse().getResult().getOutput().getText();
+		return texte == null ? "" : texte;
 	}
 
 	/**

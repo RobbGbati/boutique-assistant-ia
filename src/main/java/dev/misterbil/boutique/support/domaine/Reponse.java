@@ -27,9 +27,14 @@ public record Reponse(String texte, boolean disponible, List<String> sources) {
 
 	/** Post 3.6 : le texte du modèle, puis les sources ajoutées par le code. */
 	public String avecSources() {
+		return texte + piedDeSources(sources);
+	}
+
+	/** Le bloc « Sources » ajouté sous la réponse ; vide s'il n'y a aucune source. Aussi envoyé en fin de flux. */
+	public static String piedDeSources(List<String> sources) {
 		if (sources.isEmpty()) {
-			return texte;
+			return "";
 		}
-		return texte + "\n\nSources :\n- " + String.join("\n- ", sources);
+		return "\n\nSources :\n- " + String.join("\n- ", sources);
 	}
 }

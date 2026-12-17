@@ -22,6 +22,7 @@
 		.client { align-self: flex-end; background: var(--encre); color: #fff; }
 		.assistant { align-self: flex-start; background: #fff; border-left: 4px solid var(--or); }
 		.etat { color: var(--gris); font-size: 14px; }
+		.sources { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--or); color: var(--gris); font-size: 14px; }
 	</style>
 </head>
 <body>
@@ -89,6 +90,15 @@
 					.join('\n');
 			}
 			reponse.scrollIntoView({ block: 'end' });
+		}
+		// Les sources arrivent en dernier fragment, ajoutées par le code (post 3.6) : on les range sous la réponse.
+		const [texteReponse, sources] = reponse.textContent.split('\n\nSources :');
+		if (sources) {
+			reponse.textContent = texteReponse;
+			const pied = document.createElement('div');
+			pied.className = 'sources';
+			pied.textContent = 'Sources :' + sources;
+			reponse.appendChild(pied);
 		}
 		envoyer.disabled = false;
 		question.focus();
