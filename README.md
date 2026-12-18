@@ -56,6 +56,7 @@ Chaque classe indique le post qui l'a introduite ou modifiée : rechercher `Post
 | 3.5 Quand il ne trouve rien, il le dit | `post-3-5` | `similarityThreshold(0.67)` dans `SpringAiAssistant.RECHERCHE` | `SeuilSimilariteIT` |
 | 3.6 Citer ses sources | `post-3-6` | `SpringAiAssistant.sources` (lit `RETRIEVED_DOCUMENTS`), `Reponse.avecSources` | `SourcesIT` |
 | 3.7 Les documents aussi peuvent attaquer | `post-3-7` | métadonnée `visibilite` par dossier (`IngestionDocuments`), `FILTER_EXPRESSION` dans `SpringAiAssistant` | `DocumentsQuiAttaquentIT` |
+| 3.8 Mesurer ton RAG | `post-3-8` | banc `src/test/resources/banc-rag.json` ; recherche notée par le code, réponses notées par `FactCheckingEvaluator` (`bespoke-minicheck`) | `EvaluationRagIT` |
 
 ## Architecture
 
